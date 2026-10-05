@@ -12,11 +12,22 @@ back to keyword matching.
 The chat stays in the browser across reloads until the user clicks **Clear chat**. Clearing only
 empties the screen: the server log keeps the record and notes `chat_cleared`.
 
-```powershell
-.venv\Scripts\python -m uvicorn bot.server:app --port 8765
-```
+### Quick start on a new machine
 
-Then open http://localhost:8765.
+Needs Python 3.11 and the GitHub CLI (`gh`). On a Mac: `brew install python@3.11 gh`, then `gh auth login`.
+
+| Step | macOS / Linux | Windows (PowerShell) |
+|---|---|---|
+| 1. Get the code | `gh repo clone Goheekin/wayjet-support && cd wayjet-support` | `gh repo clone Goheekin/wayjet-support; cd wayjet-support` |
+| 2. Python environment | `python3.11 -m venv .venv && source .venv/bin/activate` | `py -3.11 -m venv .venv; .venv\Scripts\activate` |
+| 3. Packages for the bot | `pip install fastapi uvicorn fastembed python-dotenv` | same |
+| 4. Optional: trained classifier | `pip install torch setfit`, then `gh release download classifier-v1 -p intent-classifier.zip -D models && unzip models/intent-classifier.zip -d models` | `pip install torch setfit` (or the CUDA build, see the notebooks), then `gh release download classifier-v1 -p intent-classifier.zip -D models; Expand-Archive models\intent-classifier.zip -DestinationPath models` |
+| 5. Settings | `cp .env.example .env` (set `ROUTING`) | `copy .env.example .env` |
+| 6. Run | `python -m uvicorn bot.server:app --port 8765` | same |
+
+Then open http://localhost:8765. The first start downloads the matcher's meaning model (~240 MB)
+into `.models/`. Everything in `requirements.txt` (tests, linters, notebooks) is only needed for
+development: `pip install -r requirements.txt`.
 
 | File | What it holds |
 |---|---|

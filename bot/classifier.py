@@ -49,7 +49,7 @@ def load_classifier(model_dir=MODEL_DIR):
         print(f"[classifier] PyTorch/SetFit not installed ({e}); see notebooks/use_classifier.ipynb")
         return None
     info = json.loads((model_dir / "training_info.json").read_text(encoding="utf-8"))
-    device = "cuda" if torch.cuda.is_available() else "cpu"
+    device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
     model = SetFitModel.from_pretrained(str(model_dir), device=device)
     print(f"[classifier] loaded on {device}, trained {info['trained_at']}")
     return Classifier(model, info["labels"], info.get("confident_at", 0.5))
