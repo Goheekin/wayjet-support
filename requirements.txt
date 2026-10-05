@@ -1,0 +1,24 @@
+# Dataset scripts (dataset/*.py) use the standard library only.
+
+# Help assistant (bot/)
+fastapi>=0.115
+uvicorn>=0.30
+fastembed>=0.8          # local meaning model for matching questions (no API key)
+pytest>=8.0
+ruff>=0.16              # style and bug checks:  python -m ruff check .
+pyright>=1.1            # type checks, same engine as VS Code:  python -m pyright
+
+# Training notebook (notebooks/train_classifier.ipynb)
+# Install PyTorch with GPU support FIRST (RTX 50-series needs CUDA 12.8+):
+#   pip install torch --index-url https://download.pytorch.org/whl/cu128
+setfit>=1.2
+ipykernel>=6.29
+matplotlib>=3.8
+nbclient>=0.10          # runs the notebook from the command line
+
+# Later, if an AI model is added: bot building blocks and the model comparison harness
+openai>=1.50            # calls the WayJet gateway (OpenAI-compatible)
+pydantic-ai>=1.0        # agent with typed tools
+semantic-router>=0.1    # typed text → intent
+chromadb>=0.5           # local vector store for kb.jsonl (pgvector later)
+python-dotenv>=1.0

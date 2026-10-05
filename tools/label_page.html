@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review Questions</title>
+<style>
+  :root {
+    --bg: #f4f2ef; --panel: #fff; --ink: #1d1c1a; --muted: #6f6b66; --line: #e7e3de;
+    --accent: #d0633a; --accent-ink: #fff; --soft: #fbeae3; --ok: #2f8f57; --warn: #b4531f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121214; --panel: #1b1b1e; --ink: #ecebe8; --muted: #9b9893; --line: #2c2c30;
+      --accent: #e0754b; --soft: #3a2419; --ok: #5cc28a; --warn: #f0a070;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.5 "Segoe UI", system-ui, "Microsoft YaHei", sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 28px 16px 120px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 18px; font-size: 13.5px; }
+  .bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; font-size: 13.5px; }
+  select, input[type=text] {
+    font: inherit; font-size: 14px; color: var(--ink); background: var(--panel);
+    border: 1px solid var(--line); border-radius: 9px; padding: 7px 9px; max-width: 100%;
+  }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; }
+  .q { font-weight: 600; font-size: 15.5px; overflow-wrap: anywhere; }
+  .meta { color: var(--muted); font-size: 12.5px; margin: 4px 0 10px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .why { color: var(--warn); }
+  .choice { display: flex; gap: 8px; flex-wrap: wrap; }
+  .choice select { flex: 1 1 280px; }
+  .choice input { flex: 1 1 220px; display: none; }
+  .card.done { opacity: .55; }
+  .empty { text-align: center; color: var(--muted); padding: 50px 0; }
+  .savebar {
+    position: fixed; left: 0; right: 0; bottom: 0; background: var(--panel); border-top: 1px solid var(--line);
+    padding: 12px 16px; display: flex; justify-content: center; gap: 14px; align-items: center;
+  }
+  button.save {
+    background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 10px;
+    font: inherit; font-weight: 600; padding: 9px 20px; cursor: pointer;
+  }
+  button.save:disabled { opacity: .45; cursor: default; }
+  #status { font-size: 13.5px; color: var(--muted); }
+  #status.ok { color: var(--ok); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Review questions</h1>
+  <p class="sub">Questions the help bot struggled with. Pick the right topic for each, then Save.
+    Afterwards run <code>python -m tools.retrain</code> and restart the bot.</p>
+  <div class="bar">
+    <label>From the last
+      <select id="since">
+        <option value="7">7 days</option>
+        <option value="30">30 days</option>
+        <option value="90">90 days</option>
+        <option value="3650">all time</option>
+      </select>
+    </label>
+    <span id="count"></span>
+  </div>
+  <div id="list"></div>
+</main>
+<div class="savebar">
+  <span id="status"></span>
+  <button class="save" id="save" disabled>Save labels</button>
+</div>
+
+<script>
+const list = document.getElementById("list");
+const saveBtn = document.getElementById("save");
+const statusEl = document.getElementById("status");
+let data = { candidates: [], topics: [], special: [] };
+
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function topicLabel(id) {
+  const t = data.topics.find((x) => x.id === id);
+  return t ? `${t.label} (${id})` : id;
+}
+
+function options(q) {
+  const topics = data.topics.map((t) => `<option value="topic:${t.id}">${esc(t.label)} (${t.id})</option>`).join("");
+  const special = data.special.map((s) => `<option value="topic:${s.id}">${esc(s.label)}</option>`).join("");
+  // A 👎 means the user rejected the bot's guess, so don't pre-select it: make the reviewer choose.
+  const rejected = q.why.some((w) => w.startsWith("👎"));
+  const choose = `<option value=""${q.guess && !rejected ? "" : " selected"}>Choose a topic…</option>`;
+  const guess = q.guess
+    ? `<option value="topic:${q.guess}"${rejected ? "" : " selected"}>✓ Bot's guess: ${esc(topicLabel(q.guess))}</option>`
+    : "";
+  return `${choose}${guess}<optgroup label="Topics">${topics}</optgroup>
+    <optgroup label="Other">${special}<option value="new">New topic… (needs a new guide)</option>
+    <option value="skip">Skip for now</option></optgroup>`;
+}
+
+function render() {
+  const c = data.candidates;
+  document.getElementById("count").textContent = c.length ? `${c.length} to review` : "";
+  if (!c.length) {
+    list.innerHTML = `<div class="empty">Nothing to review. The bot handled every question in this period.</div>`;
+    saveBtn.disabled = true;
+    return;
+  }
+  list.innerHTML = c.map((q, i) => `
+    <div class="card" data-i="${i}">
+      <div class="q">${esc(q.text)}</div>
+      <div class="meta">
+        <span>Bot's guess: <b>${q.guess ? esc(topicLabel(q.guess)) : "—"}</b></span>
+        <span class="why">${esc(q.why.join(", "))}</span>
+        <span>asked ${q.times}×</span>
+      </div>
+      <div class="choice">
+        <select aria-label="Topic for this question">${options(q)}</select>
+        <input type="text" placeholder="Name the new topic, e.g. invoices">
+      </div>
+    </div>`).join("");
+  list.querySelectorAll(".card").forEach((card) => {
+    const sel = card.querySelector("select");
+    const inp = card.querySelector("input");
+    sel.addEventListener("change", () => { inp.style.display = sel.value === "new" ? "block" : "none"; update(); });
+    inp.addEventListener("input", update);
+  });
+  update();
+}
+
+function decisions() {
+  const out = [];
+  list.querySelectorAll(".card").forEach((card) => {
+    const q = data.candidates[card.dataset.i];
+    const v = card.querySelector("select").value;
+    const name = card.querySelector("input").value.trim();
+    if (v.startsWith("topic:")) out.push({ text: q.text, action: "topic", topic: v.slice(6), guess: q.guess });
+    else if (v === "new" && name) out.push({ text: q.text, action: "new_topic", new_topic: name, guess: q.guess });
+    else if (v === "skip") out.push({ text: q.text, action: "skip", guess: q.guess });
+  });
+  return out;
+}
+
+function update() {
+  const n = decisions().filter((d) => d.action !== "skip").length;
+  saveBtn.disabled = n === 0;
+  statusEl.className = "";
+  statusEl.textContent = n ? `${n} ready to save` : "";
+}
+
+async function load() {
+  const since = document.getElementById("since").value;
+  const res = await fetch(`/api/queue?since=${since}`);
+  data = await res.json();
+  render();
+}
+
+saveBtn.addEventListener("click", async () => {
+  saveBtn.disabled = true;
+  const res = await fetch("/api/save", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ decisions: decisions() }),
+  });
+  const out = await res.json();
+  if (!res.ok) { statusEl.textContent = out.detail || "Save failed"; saveBtn.disabled = false; return; }
+  await load();
+  statusEl.className = "ok";
+  statusEl.textContent = `Saved ${out.labelled} label(s)` + (out.new_topics ? `, ${out.new_topics} new-topic request(s)` : "")
+    + ". Next: python -m tools.retrain";
+});
+document.getElementById("since").addEventListener("change", load);
+load();
+</script>
+</body>
+</html>

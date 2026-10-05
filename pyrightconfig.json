@@ -1,0 +1,9 @@
+{
+  "venvPath": ".",
+  "venv": ".venv",
+  "pythonVersion": "3.11",
+  "extraPaths": ["dataset", "tests"],
+  "include": ["bot", "dataset", "tests"],
+  "exclude": [".venv", ".models", "**/__pycache__"],
+  "typeCheckingMode": "standard"
+}

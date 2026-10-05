@@ -1,0 +1,13 @@
+target-version = "py311"
+line-length = 120
+extend-exclude = [".models"]
+
+[lint]
+select = ["E", "F", "W", "B", "UP"]
+
+[lint.per-file-ignores]
+# These hold guide text, sample conversations and embedded CSS/HTML. Wrapping a line inside a
+# guide would add a visible line break in the chat bubble, so long lines are intended.
+"bot/answers.py" = ["E501"]
+"dataset/build_dataset.py" = ["E501"]
+"dataset/render_samples.py" = ["E501"]

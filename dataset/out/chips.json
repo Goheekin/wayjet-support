@@ -1,0 +1,218 @@
+{
+  "starter": [
+    "check_balance",
+    "add_credits",
+    "out_of_balance_error",
+    "create_api_key",
+    "image_help",
+    "talk_to_human"
+  ],
+  "intents": {
+    "check_balance": {
+      "label": {
+        "en": "Check my balance",
+        "zh": "查看余额"
+      },
+      "follow_ups": [
+        "add_credits",
+        "explain_charge"
+      ]
+    },
+    "add_credits": {
+      "label": {
+        "en": "Add credits",
+        "zh": "如何充值"
+      },
+      "follow_ups": [
+        "check_balance",
+        "budgets_alerts"
+      ]
+    },
+    "out_of_balance_error": {
+      "label": {
+        "en": "Fix 402 / insufficient balance",
+        "zh": "解决余额不足(402)"
+      },
+      "follow_ups": [
+        "add_credits",
+        "budgets_alerts"
+      ]
+    },
+    "rate_limit_error": {
+      "label": {
+        "en": "Why am I getting 429 errors?",
+        "zh": "为什么报 429?"
+      },
+      "follow_ups": [
+        "budgets_alerts",
+        "api_errors"
+      ]
+    },
+    "api_errors": {
+      "label": {
+        "en": "Fix 401 / 403 / other errors",
+        "zh": "解决 401 / 403 等报错"
+      },
+      "follow_ups": [
+        "create_api_key",
+        "rate_limit_error"
+      ]
+    },
+    "create_api_key": {
+      "label": {
+        "en": "Create an API key",
+        "zh": "创建 API 密钥"
+      },
+      "follow_ups": [
+        "setup_tools",
+        "lost_api_key"
+      ]
+    },
+    "lost_api_key": {
+      "label": {
+        "en": "I lost or leaked my API key",
+        "zh": "密钥丢失或泄露"
+      },
+      "follow_ups": [
+        "create_api_key",
+        "account_security"
+      ]
+    },
+    "explain_charge": {
+      "label": {
+        "en": "Explain a charge",
+        "zh": "解释一笔扣费"
+      },
+      "follow_ups": [
+        "refund_request",
+        "models_pricing"
+      ]
+    },
+    "refund_request": {
+      "label": {
+        "en": "Request a refund",
+        "zh": "申请退款"
+      },
+      "follow_ups": [
+        "talk_to_human",
+        "check_balance"
+      ]
+    },
+    "models_pricing": {
+      "label": {
+        "en": "Model prices",
+        "zh": "模型价格"
+      },
+      "follow_ups": [
+        "explain_charge",
+        "image_help"
+      ]
+    },
+    "setup_tools": {
+      "label": {
+        "en": "Set up Claude Code / SDKs",
+        "zh": "配置 Claude Code / SDK"
+      },
+      "follow_ups": [
+        "create_api_key",
+        "api_errors"
+      ]
+    },
+    "byok": {
+      "label": {
+        "en": "Use my own provider key",
+        "zh": "使用自己的服务商密钥"
+      },
+      "follow_ups": [
+        "models_pricing",
+        "explain_charge"
+      ]
+    },
+    "image_help": {
+      "label": {
+        "en": "Help with image generation",
+        "zh": "图片生成帮助"
+      },
+      "follow_ups": [
+        "models_pricing",
+        "video_help"
+      ]
+    },
+    "video_help": {
+      "label": {
+        "en": "Help with video generation",
+        "zh": "视频生成帮助"
+      },
+      "follow_ups": [
+        "models_pricing",
+        "image_help"
+      ]
+    },
+    "audio_help": {
+      "label": {
+        "en": "Help with audio (speech)",
+        "zh": "语音功能帮助"
+      },
+      "follow_ups": [
+        "models_pricing",
+        "setup_tools"
+      ]
+    },
+    "budgets_alerts": {
+      "label": {
+        "en": "Set a budget or alerts",
+        "zh": "设置预算和提醒"
+      },
+      "follow_ups": [
+        "rate_limit_error",
+        "add_credits"
+      ]
+    },
+    "team_workspace": {
+      "label": {
+        "en": "Invite my team",
+        "zh": "邀请团队成员"
+      },
+      "follow_ups": [
+        "create_api_key",
+        "budgets_alerts"
+      ]
+    },
+    "data_privacy": {
+      "label": {
+        "en": "How is my data stored?",
+        "zh": "数据如何保存?"
+      },
+      "follow_ups": [
+        "account_security"
+      ]
+    },
+    "account_security": {
+      "label": {
+        "en": "Turn on two-factor",
+        "zh": "开启两步验证"
+      },
+      "follow_ups": [
+        "account_settings",
+        "lost_api_key"
+      ]
+    },
+    "account_settings": {
+      "label": {
+        "en": "Password & account settings",
+        "zh": "密码与账户设置"
+      },
+      "follow_ups": [
+        "account_security",
+        "refund_request"
+      ]
+    },
+    "talk_to_human": {
+      "label": {
+        "en": "Contact Customer Service",
+        "zh": "联系客服"
+      },
+      "follow_ups": []
+    }
+  }
+}
