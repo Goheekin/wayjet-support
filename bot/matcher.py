@@ -119,6 +119,13 @@ def combine(similarity, keywords, cosine):
     return max(similarity, meaning) + AGREE_BONUS * min(similarity, meaning) + keywords
 
 
+# Comments rather than questions (dataset/intents.py COMMENTS): matched like topics, answered as comments.
+COMMENT_TOPICS = {"__positive__": "positive", "__negative__": "negative"}
+# A comment must beat the best real topic by this much, or the message is treated as a question. On a
+# short word with no spelling clue ("残高", "help me") the two are a coin flip (leads of 0.1-0.15);
+# real comments lead by 0.5 or more.
+COMMENT_LEAD = 0.3
+
 # An HTTP error code in the question decides the topic outright.
 ERROR_CODES = {"402": "out_of_balance_error", "429": "rate_limit_error",
                "400": "api_errors", "401": "api_errors", "403": "api_errors", "404": "api_errors",
@@ -133,9 +140,11 @@ def error_code_topic(text):
 
 
 class Matcher:
-    def __init__(self, topics, clarify_phrases=(), embed=None):
+    def __init__(self, topics, clarify_phrases=(), embed=None, comments=None):
         """topics: {intent: {"examples": [...], "keywords": [...]}}.
         clarify_phrases: vague messages ("it's not working") that should get a clarifying question.
+        comments: {"positive": [...], "negative": [...]}, praise and complaints that get a reply to the
+        comment instead of a guide (see comment()).
         embed: optional texts → unit vectors (bot/semantic.py). Without it, matching is keywords only."""
         self.topics = {}
         raw = {}
@@ -149,6 +158,11 @@ class Matcher:
         if clarify_phrases:
             raw["__clarify__"] = list(clarify_phrases)
             self.topics["__clarify__"] = {"examples": [self._example(t) for t in clarify_phrases], "keywords": []}
+        for topic, kind in COMMENT_TOPICS.items():
+            phrases = list((comments or {}).get(kind, []))
+            if phrases:
+                raw[topic] = phrases
+                self.topics[topic] = {"examples": [self._example(t) for t in phrases], "keywords": []}
 
         self.embed = embed
         if embed:
@@ -207,7 +221,8 @@ class Matcher:
         return Match(intent, top, ranked)
 
     def decide(self, text, classifier_probs=None):
-        """Returns (kind, intent, suggestions). kind: answer | suggest | clarify | fallback.
+        """Returns (kind, intent, suggestions). kind: answer | suggest | clarify | fallback, or positive |
+        negative for praise and complaints (comments, not questions).
         classifier_probs: optional {label: probability} from bot/classifier.py ("both" routing). They are
         added to the scores with weight CLASSIFIER_WEIGHT, and a confident "__none__" overrides a weak match."""
         code_topic = error_code_topic(text)
@@ -219,11 +234,18 @@ class Matcher:
             if classifier_probs.get("__none__", 0.0) > 0.5 and self.match(text).score < ANSWER_AT:
                 return "fallback", None, []
         m = self.match(text, boost)
+        if m.intent in COMMENT_TOPICS:
+            best_topic = next((s for i, s in m.ranked if not i.startswith("__")), 0.0)
+            if m.score - best_topic >= COMMENT_LEAD:
+                return COMMENT_TOPICS[m.intent], None, []
+            # Not clearly a comment: decide among the rest as if the comment topics weren't there.
+            ranked = [(i, s) for i, s in m.ranked if i not in COMMENT_TOPICS]
+            m = Match(ranked[0][0], ranked[0][1], ranked) if ranked else Match(None, 0.0, [])
         if m.intent is None or m.score < SUGGEST_AT:
             return "fallback", None, []
         if m.intent == "__clarify__":
             return "clarify", None, []
-        topics = [(i, s) for i, s in m.ranked if i != "__clarify__"]
+        topics = [(i, s) for i, s in m.ranked if not i.startswith("__")]
         runner_up = topics[1][1] if len(topics) > 1 else 0.0
         clear_lead = m.score - runner_up >= 0.08 or m.score >= 0.85
         only_candidate = runner_up < SUGGEST_AT * 0.8
@@ -232,7 +254,14 @@ class Matcher:
         return "suggest", None, [i for i, s in topics[:3] if s >= SUGGEST_AT * 0.8]
 
 
-def build_matcher(intents, no_match, typed_phrases=None, embed=None):
+def comment_kind(matcher, text):
+    """"positive" or "negative" when the message is praise or a complaint rather than a question, else
+    None. The server asks this before routing, so every ROUTING mode answers comments the same way."""
+    kind = matcher.decide(text)[0]
+    return kind if kind in COMMENT_TOPICS.values() else None
+
+
+def build_matcher(intents, no_match, typed_phrases=None, embed=None, comments=None):
     """intents: dataset/intents.py INTENTS. typed_phrases: {intent: [...]} to use instead of each
     intent's `typed` list (the tests pass only the training phrases, so the held-out ones stay unseen).
     embed: optional meaning model from bot/semantic.py."""
@@ -240,4 +269,4 @@ def build_matcher(intents, no_match, typed_phrases=None, embed=None):
     for intent, spec in intents.items():
         typed = spec["typed"] if typed_phrases is None else typed_phrases.get(intent, [])
         topics[intent] = {"examples": [*spec["label"].values(), *typed], "keywords": spec.get("keywords", [])}
-    return Matcher(topics, clarify_phrases=no_match.get("ambiguous", []), embed=embed)
+    return Matcher(topics, clarify_phrases=no_match.get("ambiguous", []), embed=embed, comments=comments)

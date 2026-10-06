@@ -37,6 +37,7 @@ development: `pip install -r requirements.txt`.
 | `bot/semantic.py` | Loads the local meaning model |
 | `bot/language.py` | Which language a question is in (the bot answers English and Chinese only) |
 | `bot/account.py` | The signed-in user's name and balance, read from wayjet-api with their token |
+| `bot/sentiment.py` | Spots a question asked in frustration (comments themselves are matched like topics) |
 | `tests/paraphrases.py` | New wordings of each topic, used to test understanding. Don't copy them into `intents.py`. |
 | `bot/server.py` | FastAPI server: `/api/start`, `/api/chat`, `/api/feedback` |
 | `bot/static/` | The chat page |
@@ -96,6 +97,25 @@ the matcher (held-out: 55% vs 87% straight to the right guide; reworded: 78% vs 
 two didn't help either, so the bot doesn't use it yet. Retrain once real questions from
 `logs/conversations.jsonl` have been labelled and added to `dataset/intents.py`.
 
+### Comments: praise and complaints
+
+Not every message is a question. The bot answers comments as comments:
+
+| Message | Reply |
+|---|---|
+| Praise: "thanks, that helped", "great bot!", "谢谢" | "Thanks, that's great to hear! Anything else?" + the topic chips |
+| A complaint: "this is useless", "worst support ever", "太差了" | An apology, the closest topics, and Talk to a person |
+| A question asked in frustration: "charged twice?? this is ridiculous" | The guide, with "Sorry about the trouble. Here's how to sort it out:" above it |
+
+Praise and complaints are recognised like topics, from the examples in `COMMENTS` in
+`dataset/intents.py`; a comment has to beat the best real topic by `COMMENT_LEAD` (0.3), so
+"thanks, how do I add credits?" still gets the add-credits guide and a one-word question like
+"残高" is never taken for praise. Frustrated questions are spotted by the words in `NEGATIVE_WORDS`
+(`bot/sentiment.py`). The check runs before routing, so every `ROUTING` mode answers comments the
+same way. Each typed message logs its `sentiment` (`positive`, `negative` or `null`), and
+`python -m tools.review_log` counts them and lists the latest complaints, which are worth reading
+even when the bot answered them. To teach it a new wording, add it to `COMMENTS` or `NEGATIVE_WORDS`.
+
 ### Signed-in replies: name and balance
 
 With `WAYJET_API_URL` set in `.env`, a request that carries the user's own sign-in token
@@ -128,7 +148,9 @@ address stays private and no CORS is needed. Send the signed-in user's token as
 | `POST /api/chat` | `{"session_id", "lang", "text"}`, or `"intent"` when a chip was tapped | `{"turn_id", "lang", "kind", "text", "chips", "intent"?, "feedback"?, "sign_in"?: {"url", "label"}, "account"?: {"state"}}` |
 | `POST /api/feedback` | `{"session_id", "turn_id", "intent", "helpful", "lang"}` | `{"text", "chips"}` |
 
-`kind` is `answer`, `suggest`, `clarify`, `fallback`, `topics` (with `groups`) or `unsupported`. `text`
+`kind` is `answer`, `suggest`, `clarify`, `fallback`, `topics` (with `groups`), `unsupported` or
+`comment` (with `sentiment`: `positive` or `negative`; an answer to a frustrated question also
+carries `sentiment: negative`). `text`
 uses `**bold**`, `` `code` ``, "- " and "1. " lists, and blank lines between paragraphs (see
 `bot/static/app.js` for a renderer). Each chip is `{"id", "label"}`: send its `id` back as `intent`.
 
