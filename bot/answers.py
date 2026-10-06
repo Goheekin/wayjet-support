@@ -68,6 +68,21 @@ TEXT = {
               "Sorry, I can only help in **中文** or **English** for now. Please type your question in Chinese or "
               "English, or pick a topic:",
     },
+    # Replies to comments rather than questions (bot/sentiment.py): praise, a complaint, and the line
+    # above a guide when the question was asked in frustration.
+    "comment_positive": {
+        "en": "Thanks, that's great to hear! Is there anything else I can help with?",
+        "zh": "谢谢你的反馈，很高兴能帮上忙！还有其他可以帮你的吗？",
+    },
+    "comment_negative": {
+        "en": "I'm sorry this has been frustrating. Let's get it sorted: pick what's closest below, or talk to "
+              "a person on the WayJet team.",
+        "zh": "很抱歉给你带来了不好的体验。我们一起来解决：选择下面最接近的问题，或者联系 WayJet 团队的工作人员。",
+    },
+    "frustrated_note": {
+        "en": "Sorry about the trouble. Here's how to sort it out:",
+        "zh": "很抱歉给你带来麻烦，下面是解决方法：",
+    },
     # Shown above a guide when the question was mostly in another language.
     "other_language_note": {
         "en": "I can only reply in English or 中文, so here's the closest guide in English:",

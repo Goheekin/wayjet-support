@@ -410,6 +410,36 @@ NO_MATCH = {
     "gibberish": ["asdfgh", "???", "jjjjjj", "."],
 }
 
+# Comments rather than questions (bot/sentiment.py). A message closest to one of these gets a reply
+# to the comment itself instead of a guide: thanks back for praise, an apology and the way to a
+# person for a complaint. They are matched like topics, so "thanks, how do I add credits?" still
+# gets the add-credits guide. Not in the router dataset: the comment check runs before routing,
+# in every ROUTING mode.
+COMMENTS = {
+    "positive": [
+        "thanks", "thank you", "thank you so much", "thanks, that helped", "that was helpful", "very helpful",
+        "great, it works now", "awesome", "perfect, thanks", "you're the best", "love this", "good bot",
+        "nice, problem solved", "ok thanks", "thx", "cheers", "谢谢", "谢谢你", "太好了", "很有帮助", "解决了，谢谢",
+        "好的，谢谢", "terima kasih",
+    ],
+    "negative": [
+        "this is useless", "you are not helpful", "not helpful at all", "terrible service", "worst support ever",
+        "i'm so frustrated", "this is ridiculous", "what a waste of time", "your bot is stupid", "i hate this",
+        "very disappointed", "you guys suck", "this is a scam", "没用", "太差了", "垃圾", "我很生气", "太失望了",
+        "浪费时间", "什么破服务",
+    ],
+}
+
+# Words that mark a frustrated question ("why was i charged twice?? this is ridiculous"). It still
+# gets its guide, with an apology above it. Chinese entries match inside the text, so they are kept
+# to phrases that can't be part of a neutral one (没用 is out: 没用过 means "haven't used").
+NEGATIVE_WORDS = [
+    "useless", "terrible", "worst", "sucks", "suck", "ridiculous", "frustrated", "frustrating", "annoyed",
+    "annoying", "angry", "furious", "scam", "horrible", "awful", "disappointed", "disappointing", "unacceptable",
+    "rubbish", "garbage", "hate", "stupid", "wtf", "pathetic", "垃圾", "太差", "生气", "失望", "坑人", "骗子",
+    "气死", "无语", "烦死",
+]
+
 # Chips shown on an empty chat, and after an ambiguous or gibberish message.
 STARTER_CHIPS = [
     "check_balance", "add_credits", "out_of_balance_error", "create_api_key", "image_help", "talk_to_human",

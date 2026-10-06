@@ -101,6 +101,23 @@ def other_languages(events, since_days=7):
     return counts
 
 
+def comments(events, since_days=7, show=10):
+    """Typed messages the bot read as praise or complaints: ({"positive": n, "negative": n}, the latest
+    complaints' texts, newest first, without repeats). Complaints are worth reading even when the bot
+    answered them: they say what went wrong."""
+    cutoff = datetime.now(UTC) - timedelta(days=since_days)
+    counts = Counter()
+    complaints = []
+    for e in reversed(events):
+        if e.get("event") != "message" or not e.get("sentiment") or datetime.fromisoformat(e["ts"]) < cutoff:
+            continue
+        counts[e["sentiment"]] += 1
+        text = e.get("user_text", "").strip()
+        if e["sentiment"] == "negative" and text and text not in complaints and len(complaints) < show:
+            complaints.append(text)
+    return counts, complaints
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--since", type=int, default=7, help="days to look back (default 7)")
@@ -115,6 +132,12 @@ def main():
     if other:
         langs = ", ".join(f"{lang} {n}" for lang, n in other.most_common())
         print(f"Messages mostly in other languages (the bot answers English and Chinese only): {langs}\n")
+    counts, complaints = comments(events, args.since)
+    if counts:
+        print(f"Comments: {counts['positive']} positive, {counts['negative']} negative (complaints or frustrated)")
+        for text in complaints:
+            print(f"  - {text[:100]}")
+        print()
     if not candidates:
         return
     print(f"{'#':>2}  {'Question':40} {'Bot guess':22} {'Times':>5}  Why flagged")
