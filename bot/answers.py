@@ -19,6 +19,32 @@ TEXT = {
               "how to do it step by step.",
         "zh": "你好！我是 WayJet 帮助助手。选择下面的主题或直接输入问题，我会一步步告诉你怎么做。",
     },
+    # Signed-in replies (bot/account.py). {name} and {amount} are filled in by the server.
+    "greeting_named": {
+        "en": "Hi {name}! I'm the WayJet help assistant. Pick a topic below or type your question, and I'll show "
+              "you how to do it step by step.",
+        "zh": "{name}，你好！我是 WayJet 帮助助手。选择下面的主题或直接输入问题，我会一步步告诉你怎么做。",
+    },
+    "balance_ok": {
+        "en": "You have **{amount}** available.",
+        "zh": "你目前的可用余额是 **{amount}**。",
+    },
+    "balance_signed_out": {
+        "en": "Sign in to see your balance here. Meanwhile, here's where to find it:",
+        "zh": "登录后即可在这里查看你的余额。你也可以按下面的方法查看：",
+    },
+    "balance_expired": {
+        "en": "Your session has expired. Sign in again to see your balance here. Meanwhile, here's where to find it:",
+        "zh": "你的登录已过期，重新登录后即可在这里查看余额。你也可以按下面的方法查看：",
+    },
+    "balance_error": {
+        "en": "I can't read your balance right now. Here's where to find it:",
+        "zh": "暂时无法读取你的余额。你可以按下面的方法查看：",
+    },
+    "sign_in": {
+        "en": "Sign in",
+        "zh": "登录",
+    },
     "suggest": {
         "en": "I'm not sure I understood. Did you mean one of these?",
         "zh": "我不太确定你的意思。你是想问下面哪一个？",
@@ -32,6 +58,20 @@ TEXT = {
         "en": "Sorry, I couldn't find a guide for that. I can help with your WayJet account, billing, API keys "
               "and the Playground. Try different words, or pick a topic:",
         "zh": "抱歉，没有找到相关指南。我可以帮你解答 WayJet 账户、账单、API 密钥和 Playground 的问题。换个说法试试，或者选择一个主题：",
+    },
+    # A message mostly in another language that got no guide, or written only in an unsupported
+    # alphabet (Korean, Thai…). Both languages are shown, since the user may read either.
+    "unsupported_language": {
+        "en": "Sorry, I can only help in **English** or **中文** for now. Please type your question in English or "
+              "Chinese, or pick a topic:\n\n抱歉，目前我只支持**英文**和**中文**。请用英文或中文输入问题，或选择一个主题：",
+        "zh": "抱歉，目前我只支持**中文**和**英文**。请用中文或英文输入问题，或选择一个主题：\n\n"
+              "Sorry, I can only help in **中文** or **English** for now. Please type your question in Chinese or "
+              "English, or pick a topic:",
+    },
+    # Shown above a guide when the question was mostly in another language.
+    "other_language_note": {
+        "en": "I can only reply in English or 中文, so here's the closest guide in English:",
+        "zh": "我目前只能用中文或英文回复，以下是最相关的指南：",
     },
     "all_topics": {
         "en": "Here's everything I can help with:",

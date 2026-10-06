@@ -1,6 +1,11 @@
 // WayJet Help chat page. Talks to bot/server.py: /api/start, /api/chat, /api/feedback.
 // The conversation is kept in this browser (localStorage) so a reload doesn't lose it;
 // "Clear chat" empties it here. The server's log keeps its own record either way.
+// With ROUTING_SWITCH=on on the server, a Matcher / Classifier / Both switch picks how typed
+// questions are routed (for testing), and each reply shows which one answered and its score.
+// With ACCOUNT_TOKEN_BOX=on, a box takes a wayjet-client sign-in token (testing only), sent as
+// `Authorization: Bearer …` so replies can greet the user by name and show their real balance.
+// It's kept in sessionStorage (this tab only) and never sent anywhere but this bot's server.
 
 const UI = {
   en: {
@@ -25,21 +30,35 @@ const UI = {
 
 const LANG_KEY = "wayjet-help-lang";
 const CHAT_KEY = "wayjet-help-chat";
+const ROUTING_KEY = "wayjet-help-routing";
+const TOKEN_KEY = "wayjet-help-token";
 
 const log = document.getElementById("log");
 const form = document.getElementById("composer");
 const input = document.getElementById("input");
 const sendBtn = document.getElementById("send");
 const clearBtn = document.getElementById("clear-chat");
+const routingSeg = document.getElementById("routing-seg");
+const tokenBar = document.getElementById("token-bar");
+const tokenStatus = document.getElementById("token-status");
+const tokenInput = document.getElementById("token-input");
+const tokenDisconnect = document.getElementById("token-disconnect");
 
 let lang = load(LANG_KEY) || ((navigator.language || "").startsWith("zh") ? "zh" : "en");
 let sessionId = null;
 let items = [];        // [{who: "user", text} | {who: "bot", reply}] in display order
 let busy = false;
+let routing = null;    // set only when the server has the routing switch on
+let token = loadSession(TOKEN_KEY);   // sign-in token from the testing box (cleared if the box is off)
+let accountName = null;
 
 function load(key) { try { return localStorage.getItem(key); } catch { return null; } }
 function save(key, value) { try { localStorage.setItem(key, value); } catch { /* private mode */ } }
 function forget(key) { try { localStorage.removeItem(key); } catch { /* private mode */ } }
+function loadSession(key) { try { return sessionStorage.getItem(key); } catch { return null; } }
+function saveSession(key, value) {
+  try { value ? sessionStorage.setItem(key, value) : sessionStorage.removeItem(key); } catch { /* private mode */ }
+}
 function newId() {
   return (crypto.randomUUID && crypto.randomUUID()) || Math.random().toString(36).slice(2) + Date.now().toString(36);
 }
@@ -117,6 +136,20 @@ function renderBot(reply) {
     stack.append(el("p", "group-title", escapeHtml(g.title)));
     stack.append(chipButtons(g.chips));
   }
+  if (reply.debug) {
+    const score = reply.debug.score == null ? "" : ` · score ${reply.debug.score}`;
+    stack.append(el("div", "debug", escapeHtml(reply.debug.routing + score)));
+  }
+  if (reply.sign_in) {
+    const wrap = el("div", "chips");
+    const link = el("a", "chip signin");
+    link.href = reply.sign_in.url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = reply.sign_in.label;
+    wrap.append(link);
+    stack.append(wrap);
+  }
   if (reply.chips && reply.chips.length) stack.append(chipButtons(reply.chips));
   if (reply.feedback) stack.append(feedbackRow(reply));
   row.append(stack);
@@ -170,7 +203,9 @@ function showTyping() {
 // ── Server calls ──
 async function post(path, body) {
   try {
-    const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const headers = { "Content-Type": "application/json" };
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const res = await fetch(path, { method: "POST", headers, body: JSON.stringify(body) });
     if (!res.ok) throw new Error(res.status);
     return await res.json();
   } catch (e) {
@@ -189,11 +224,12 @@ async function send(text, intent) {
   addUser(text);
   const typing = showTyping();
   const [reply] = await Promise.all([
-    post("/api/chat", { session_id: sessionId, lang, text, intent: intent || null }),
+    post("/api/chat", { session_id: sessionId, lang, text, intent: intent || null, routing }),
     pause(450),
   ]);
   typing.remove();
   if (reply) addBot(reply);
+  if (reply) showAccount(reply.account);
   busy = false;
   sendBtn.disabled = false;
   input.focus();
@@ -211,6 +247,7 @@ async function startChat(clearedSession = null) {
   ]);
   typing.remove();
   if (reply) addBot(reply);
+  if (reply) showAccount(reply.account);
 }
 
 function restoreChat() {
@@ -228,7 +265,7 @@ function applyLang() {
   document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
   input.placeholder = UI[lang].placeholder;
   document.querySelectorAll("[data-i18n]").forEach((n) => { n.textContent = UI[lang][n.dataset.i18n]; });
-  document.querySelectorAll(".seg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+  document.querySelectorAll("#lang-seg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
 }
 
 // ── Clear chat: first tap asks, second tap (within 3 s) clears ──
@@ -269,7 +306,7 @@ input.addEventListener("input", () => {
   input.style.height = "auto";
   input.style.height = Math.min(input.scrollHeight, 140) + "px";
 });
-document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => {
+document.querySelectorAll("#lang-seg button").forEach((b) => b.addEventListener("click", () => {
   if (b.dataset.lang === lang) return;
   lang = b.dataset.lang;
   save(LANG_KEY, lang);
@@ -278,5 +315,75 @@ document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("clic
   startChat();
 }));
 
+// ── Routing switch (testing only) ──
+function showRouting() {
+  routingSeg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.routing === routing)));
+}
+async function chooseRouting(choice) {
+  const buttons = routingSeg.querySelectorAll("button");
+  buttons.forEach((b) => { b.disabled = true; });
+  const res = await post("/api/routing", { routing: choice });   // loads the classifier if needed
+  buttons.forEach((b) => { b.disabled = false; });
+  if (!res) return;
+  routing = res.routing;
+  save(ROUTING_KEY, routing);
+  showRouting();
+  if (res.error) { renderBot({ text: res.error, chips: [] }); scrollDown(); }
+}
+async function setupRouting() {
+  let cfg = null;
+  try { cfg = await (await fetch("/api/config")).json(); } catch { return; }
+  if (!cfg || !cfg.routing_switch) return;
+  routingSeg.hidden = false;
+  routing = cfg.routing;
+  showRouting();
+  routingSeg.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+    if (b.dataset.routing !== routing && !busy) chooseRouting(b.dataset.routing);
+  }));
+  const saved = load(ROUTING_KEY);
+  if (saved && saved !== routing) chooseRouting(saved);
+}
+
+// ── Sign-in token box (testing only) ──
+const ACCOUNT_STATUS = {
+  signed_out: "Not signed in",
+  expired: "Session expired: paste a new token",
+  error: "Couldn't reach wayjet-api (check WAYJET_API_URL)",
+};
+function showAccount(acct) {
+  if (tokenBar.hidden || !acct) return;
+  const ok = acct.state === "ok";
+  if (acct.name) accountName = acct.name;
+  if (!ok) accountName = null;
+  tokenStatus.textContent = ok ? `Signed in as ${accountName || "your account"}` : ACCOUNT_STATUS[acct.state] || "";
+  tokenStatus.classList.toggle("ok", ok);
+  tokenInput.hidden = ok;
+  document.getElementById("token-connect").hidden = ok;
+  tokenDisconnect.hidden = !token;
+}
+function useToken(value) {
+  token = value || null;
+  saveSession(TOKEN_KEY, token);
+  resetClearButton();
+  startChat(sessionId);   // a fresh chat, so the greeting shows who is signed in
+}
+async function setupTokenBox() {
+  let cfg = null;
+  try { cfg = await (await fetch("/api/config")).json(); } catch { return; }
+  if (!cfg || !cfg.token_box) { token = null; return; }
+  tokenBar.hidden = false;
+  tokenBar.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const value = tokenInput.value.trim().replace(/^Bearer\s+/i, "");
+    tokenInput.value = "";
+    if (value && !busy) useToken(value);
+  });
+  tokenDisconnect.addEventListener("click", () => { if (!busy) useToken(null); });
+  // A restored chat keeps its saved token; it's checked again on the next new chat or balance question.
+  showAccount({ state: token ? "ok" : "signed_out", name: null });
+}
+
 applyLang();
+setupRouting();
+setupTokenBox();
 if (!restoreChat()) startChat();
