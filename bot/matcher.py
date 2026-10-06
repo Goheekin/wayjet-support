@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from difflib import SequenceMatcher
 
 CJK = "一-鿿"
+CJK_CHARS = re.compile(rf"[{CJK}]")
 STOPWORDS = {
     "a", "an", "the", "i", "im", "i'm", "me", "my", "you", "your", "we", "it", "its", "is", "are", "am", "was",
     "be", "do", "does", "did", "to", "of", "for", "on", "in", "at", "and", "or", "can", "could", "how", "what",
@@ -48,16 +49,18 @@ CLASSIFIER_WEIGHT = 0.25
 
 
 def normalize(text):
+    """Lowercase, and punctuation to spaces. Letters of every alphabet are kept ("crédit", 잔액), so
+    the meaning model still sees questions that aren't in English or Chinese."""
     text = unicodedata.normalize("NFKC", text).lower()
-    text = re.sub(rf"[^a-z0-9{CJK}_]+", " ", text)
+    text = re.sub(r"\W+", " ", text)
     return " ".join(text.split())
 
 
 def features(text):
-    """Content words for Latin text; two-character pieces for Chinese."""
+    """Content words, with two-character pieces for Chinese."""
     out = set()
-    for run in re.findall(rf"[a-z0-9_]+|[{CJK}]+", text):
-        if run[0].isascii():
+    for run in re.findall(rf"[{CJK}]+|[^\W{CJK}]+", text):
+        if not CJK_CHARS.match(run[0]):
             if run not in STOPWORDS:
                 out.add(run)
         elif len(run) == 1:
@@ -140,7 +143,8 @@ class Matcher:
             raw[intent] = list(spec["examples"])
             self.topics[intent] = {
                 "examples": [self._example(t) for t in spec["examples"]],
-                "keywords": [normalize(k) for k in spec.get("keywords", [])],
+                # "top-up" and "top up" normalize the same; count each keyword once.
+                "keywords": list(dict.fromkeys(normalize(k) for k in spec.get("keywords", []))),
             }
         if clarify_phrases:
             raw["__clarify__"] = list(clarify_phrases)

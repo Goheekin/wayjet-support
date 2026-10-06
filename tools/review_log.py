@@ -16,6 +16,7 @@ import argparse
 import json
 import os
 import sys
+from collections import Counter
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -87,6 +88,19 @@ def find_candidates(log_path=None, since_days=7, low_score=LOW_SCORE):
                   key=lambda c: (not any(w.startswith("👎") for w in c["why"]), -c["times"], c["last_seen"]))
 
 
+def other_languages(events, since_days=7):
+    """How many typed messages were mostly in a language other than English or Chinese, per language."""
+    cutoff = datetime.now(UTC) - timedelta(days=since_days)
+    counts = Counter()
+    for e in events:
+        mix = e.get("lang_mix") or {}
+        if e.get("event") != "message" or datetime.fromisoformat(e["ts"]) < cutoff:
+            continue
+        if sum(v for k, v in mix.items() if k not in ("en", "zh")) >= 0.5:
+            counts[max((k for k in mix if k not in ("en", "zh")), key=mix.get)] += 1
+    return counts
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--since", type=int, default=7, help="days to look back (default 7)")
@@ -97,6 +111,10 @@ def main():
     typed = sum(1 for e in events if e.get("event") == "message" and e.get("entry") == "typed")
     candidates = find_candidates(args.log, args.since)
     print(f"Found {len(candidates)} question(s) to review (from {typed} typed in the log, last {args.since} days)\n")
+    other = other_languages(events, args.since)
+    if other:
+        langs = ", ".join(f"{lang} {n}" for lang, n in other.most_common())
+        print(f"Messages mostly in other languages (the bot answers English and Chinese only): {langs}\n")
     if not candidates:
         return
     print(f"{'#':>2}  {'Question':40} {'Bot guess':22} {'Times':>5}  Why flagged")

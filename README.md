@@ -20,7 +20,7 @@ Needs Python 3.11 and the GitHub CLI (`gh`). On a Mac: `brew install python@3.11
 |---|---|---|
 | 1. Get the code | `gh repo clone Goheekin/wayjet-support && cd wayjet-support` | `gh repo clone Goheekin/wayjet-support; cd wayjet-support` |
 | 2. Python environment | `python3.11 -m venv .venv && source .venv/bin/activate` | `py -3.11 -m venv .venv; .venv\Scripts\activate` |
-| 3. Packages for the bot | `pip install fastapi uvicorn fastembed python-dotenv` | same |
+| 3. Packages for the bot | `pip install fastapi uvicorn fastembed python-dotenv lingua-language-detector` | same |
 | 4. Optional: trained classifier | `pip install torch setfit`, then `gh release download classifier-v1 -p intent-classifier.zip -D models && unzip models/intent-classifier.zip -d models` | `pip install torch setfit` (or the CUDA build, see the notebooks), then `gh release download classifier-v1 -p intent-classifier.zip -D models; Expand-Archive models\intent-classifier.zip -DestinationPath models` |
 | 5. Settings | `cp .env.example .env` (set `ROUTING`) | `copy .env.example .env` |
 | 6. Run | `python -m uvicorn bot.server:app --port 8765` | same |
@@ -35,6 +35,8 @@ development: `pip install -r requirements.txt`.
 | `dataset/intents.py` | Topic chips, example phrasings and keywords used to match typed questions |
 | `bot/matcher.py` | Matches typed text to a topic: meaning similarity, keywords with typo tolerance, and error codes (402, 429…) |
 | `bot/semantic.py` | Loads the local meaning model |
+| `bot/language.py` | Which language a question is in (the bot answers English and Chinese only) |
+| `bot/account.py` | The signed-in user's name and balance, read from wayjet-api with their token |
 | `tests/paraphrases.py` | New wordings of each topic, used to test understanding. Don't copy them into `intents.py`. |
 | `bot/server.py` | FastAPI server: `/api/start`, `/api/chat`, `/api/feedback` |
 | `bot/static/` | The chat page |
@@ -48,6 +50,11 @@ development: `pip install -r requirements.txt`.
 | `matcher` (default) | `bot/matcher.py`: meaning model, keywords, error codes | Nothing extra |
 | `classifier` | The trained classifier in `models/intent-classifier/` (`bot/classifier.py`) | PyTorch + SetFit and the trained model (see `notebooks/use_classifier.ipynb`) |
 | `both` | The matcher, with the classifier's probabilities added to its scores (weight `CLASSIFIER_WEIGHT` in `bot/matcher.py`) | Same as `classifier` |
+
+To compare them without restarting, set `ROUTING_SWITCH=on` in `.env`: a **Matcher / Classifier /
+Both** switch appears under **Clear chat**, each typed question is routed the way it says, and each reply
+shows which one answered and its score. The classifier loads the first time it's picked (a few
+seconds). Keep `ROUTING_SWITCH=off` for real users.
 
 Copy `.env.example` to `.env`, set `ROUTING`, and restart the server; it prints which routing it
 uses. If the classifier can't load, it says why and falls back to `matcher`. Chip taps and error
@@ -88,6 +95,59 @@ First run (2026-10-06): with about 8 examples per topic the classifier is **not 
 the matcher (held-out: 55% vs 87% straight to the right guide; reworded: 78% vs 95%). Blending the
 two didn't help either, so the bot doesn't use it yet. Retrain once real questions from
 `logs/conversations.jsonl` have been labelled and added to `dataset/intents.py`.
+
+### Signed-in replies: name and balance
+
+With `WAYJET_API_URL` set in `.env`, a request that carries the user's own sign-in token
+(`Authorization: Bearer <access token>`) gets:
+
+- a greeting by name ("Hi Denis!"), from wayjet-api `GET /v1/me`;
+- on balance questions, their real balance ("You have **$12.34** available.") above the guide, from
+  `GET /v1/me/wallet`, the same number the dashboard shows.
+
+Without a token, balance questions say "Sign in to see your balance here" with a **Sign in** button
+(to `WAYJET_LOGIN_URL`); an expired token (they last about 15 minutes) says so; if wayjet-api can't be
+reached the bot says it can't read the balance, and never shows a guessed number. The token is only
+passed on to wayjet-api: it's never stored or logged, and neither are the name or balance (the log
+records only `account: ok | signed_out | expired | error`).
+
+**Testing locally:** run wayjet-api (port 55221) and wayjet-client (`pnpm dev`, port 55033), sign in to
+wayjet-client, then copy `auth_token` from the browser (DevTools → Application → Local Storage →
+`http://localhost:55033`). With `ACCOUNT_TOKEN_BOX=on`, the chat page has a box to paste it into.
+Keep `ACCOUNT_TOKEN_BOX=off` for real users: in wayjet-client the token is sent for you.
+
+### Using the bot from wayjet-client (API)
+
+wayjet-client's chat panel calls the bot's API, best through its own Next.js route so the bot's
+address stays private and no CORS is needed. Send the signed-in user's token as
+`Authorization: Bearer …` on each call (none for a signed-out visitor).
+
+| Call | Body | Reply |
+|---|---|---|
+| `POST /api/start` | `{"session_id", "lang": "en" \| "zh", "cleared"?}` | `{"text", "chips", "account": {"state", "name"}}` |
+| `POST /api/chat` | `{"session_id", "lang", "text"}`, or `"intent"` when a chip was tapped | `{"turn_id", "lang", "kind", "text", "chips", "intent"?, "feedback"?, "sign_in"?: {"url", "label"}, "account"?: {"state"}}` |
+| `POST /api/feedback` | `{"session_id", "turn_id", "intent", "helpful", "lang"}` | `{"text", "chips"}` |
+
+`kind` is `answer`, `suggest`, `clarify`, `fallback`, `topics` (with `groups`) or `unsupported`. `text`
+uses `**bold**`, `` `code` ``, "- " and "1. " lists, and blank lines between paragraphs (see
+`bot/static/app.js` for a renderer). Each chip is `{"id", "label"}`: send its `id` back as `intent`.
+
+### Languages: English and Chinese only
+
+Guides are written in English and Chinese. `bot/language.py` checks each typed question first:
+
+| Message | What the bot does |
+|---|---|
+| Only another alphabet, no English, Chinese, technical words or numbers (잔액이 얼마예요, ยอดเงิน…, 残高はいくら) | Replies "English and 中文 only" (in both languages) with the topic chips |
+| Mixed, or mostly another language (`top up tak masuk`, `API keyが動かない`, `berapa baki saya`) | Routed as usual. A clear guide is shown, with "I can only reply in English or 中文" above it when most of the message was another language; otherwise the "English and 中文 only" reply |
+| English, Chinese, or both (`我的API key不能用`, `how to 充值`) | As usual. The reply is in Chinese or English when only one is used, otherwise in the user's EN/中文 setting |
+
+Technical words (API, key, SDK, model names…) and numbers count as no language. Latin-alphabet
+languages (Malay, Spanish…) are told from English by `lingua-language-detector` together with the
+English words in `dataset/intents.py`; without it installed, they count as English. Kanji-only
+Japanese can't be told from Chinese and is treated as Chinese. Each logged message records its
+`lang_mix` (e.g. `{"ms": 1.0}`), and `python -m tools.review_log` counts the messages in other
+languages, to see whether another language is worth adding.
 
 How a message is handled: a chip goes straight to its guide. Typed text is matched to the
 closest topic. If the match is clear, the guide is shown. If it's unclear, the bot offers the

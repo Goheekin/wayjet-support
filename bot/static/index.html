@@ -17,16 +17,32 @@
         </div>
       </div>
       <div class="actions">
-        <div class="seg" role="group" aria-label="Language">
-          <button type="button" data-lang="en" aria-pressed="true">EN</button>
-          <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+        <div class="actions-row">
+          <div class="seg" id="lang-seg" role="group" aria-label="Language">
+            <button type="button" data-lang="en" aria-pressed="true">EN</button>
+            <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+          </div>
+          <button type="button" class="clear-btn" id="clear-chat">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>
+            <span data-i18n="clear">Clear chat</span>
+          </button>
         </div>
-        <button type="button" class="clear-btn" id="clear-chat">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>
-          <span data-i18n="clear">Clear chat</span>
-        </button>
+        <!-- Testing only: shown when ROUTING_SWITCH=on in .env -->
+        <div class="seg routing-seg" id="routing-seg" role="group" aria-label="Routing (testing)" hidden>
+          <button type="button" data-routing="matcher" aria-pressed="false">Matcher</button>
+          <button type="button" data-routing="classifier" aria-pressed="false">Classifier</button>
+          <button type="button" data-routing="both" aria-pressed="false">Both</button>
+        </div>
       </div>
     </header>
+
+    <!-- Testing only: shown when ACCOUNT_TOKEN_BOX=on in .env. In wayjet-client the token is sent for you. -->
+    <form class="token-bar" id="token-bar" autocomplete="off" hidden>
+      <span id="token-status" class="token-status">Not signed in</span>
+      <input id="token-input" type="password" placeholder="Paste auth_token to test signed-in replies" aria-label="Sign-in token (testing)">
+      <button type="submit" id="token-connect">Connect</button>
+      <button type="button" id="token-disconnect" hidden>Disconnect</button>
+    </form>
 
     <main id="log" class="log" aria-live="polite"></main>
 
