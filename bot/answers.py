@@ -285,31 +285,38 @@ Think a charge is wrong? Choose **Request a refund**.""",
 认为扣费有误？请选择 **申请退款**。""",
     },
     "refund_request": {
-        "en": """Top-ups are generally **final**, but the Refund Policy covers:
-- duplicate charges
-- payments that were never credited
-- charges you didn't authorise
-- billing errors
+        "en": """**Card top-ups from the last 180 days** can be refunded, for the paid credit you haven't spent.
 
-Also:
-- **EU and UK customers** can withdraw within **14 days** of a top-up.
-- **Closing your account?** Closing doesn't refund your balance. Request any refund **before** you delete the account: balance left when it's closed is forfeited.
-- Your balance **never expires**, so you can also keep it for later.
+**To request one:** go to **Billing → Request refund** and enter the amount. The page shows the most you can request, the fee and exactly what goes back to your card.
+- The request must be for **more than $10**.
+- A **service fee** is kept: 10% of the amount, at least $10 and at most $200.
+- If you used part of a first top-up bonus, that part is taken off the refund, and the bonus is removed.
+- **While the request is reviewed, your whole balance is frozen.** Review usually takes 10–15 working days; the money then reaches your card within about 30 working days.
 
-**To ask for a refund**, email **billing@wayjet.ai** with your account email, the date and amount of the top-up, and the reason. The billing team handles every refund and will reply by email.""",
-        "zh": """充值原则上 **不予退款**，但退款政策涵盖以下情况：
-- 重复扣款
-- 付款后未到账
-- 未经你授权的扣款
-- 计费错误
+**Refunded in full, with no fee:** duplicate charges, a top-up that never reached your balance, a charge you didn't authorise, and our own billing errors. Email **billing@wayjet.ai** for these, and for crypto top-ups or anything the page can't refund.
 
-另外：
-- **欧盟和英国用户** 可在充值后 **14 天内** 撤回。
-- **要注销账户？** 注销不会退还余额。请在删除账户 **之前** 申请退款，账户关闭时剩余的余额将作废。
-- 余额 **永不过期**，也可以留着以后再用。
+**Not refundable:** bonus credit, and card top-ups older than 180 days.
 
-**申请退款** 请发邮件到 **billing@wayjet.ai**，写明账户邮箱、充值日期和金额，以及退款原因。所有退款都由账单团队处理，会通过邮件回复你。""",
+**Closing your account?** Closing doesn't refund your balance. Request any refund **before** you delete the account: balance left when it's closed is forfeited.
+
+The full rules are in the **Refund Policy**.""",
+        "zh": """**最近 180 天内的银行卡充值**，未用完的付费额度可以申请退款。
+
+**申请方式：** 进入 **账单 → 申请退款**，输入金额。页面会显示最多可申请的金额、手续费以及实际退回银行卡的金额。
+- 申请金额必须 **超过 $10**。
+- 会收取 **服务费**：金额的 10%，最低 $10，最高 $200。
+- 如果用过首充赠送额度的一部分，这部分会从退款中扣除，赠送额度也会被移除。
+- **审核期间你的全部余额会被冻结。** 审核通常需要 10–15 个工作日，之后款项约在 30 个工作日内退回银行卡。
+
+**全额退款、不收手续费：** 重复扣款、充值未到账、未经你授权的扣款，以及我们的计费错误。这些情况，以及加密货币充值或页面无法处理的退款，请发邮件到 **billing@wayjet.ai**。
+
+**不可退款：** 赠送额度，以及超过 180 天的银行卡充值。
+
+**要注销账户？** 注销不会退还余额。请在删除账户 **之前** 申请退款，账户关闭时剩余的余额将作废。
+
+完整规则见 **退款政策**。""",
     },
+
     "models_pricing": {
         "en": """Every model and its price is on the **Models** page. You can filter by capability, context, price or provider, and sort the list.
 
