@@ -285,31 +285,38 @@ Think a charge is wrong? Choose **Request a refund**.""",
 认为扣费有误？请选择 **申请退款**。""",
     },
     "refund_request": {
-        "en": """Top-ups are generally **final**, but the Refund Policy covers:
-- duplicate charges
-- payments that were never credited
-- charges you didn't authorise
-- billing errors
+        "en": """**Card top-ups from the last 180 days** can be refunded, for the paid credit you haven't spent.
 
-Also:
-- **EU and UK customers** can withdraw within **14 days** of a top-up.
-- **Closing your account?** Unused balance can be refunded.
-- Your balance **never expires**, so you can also keep it for later.
+**To request one:** go to **Billing → Request refund** and enter the amount. The page shows the most you can request, the fee and exactly what goes back to your card.
+- The request must be for **more than $10**.
+- A **service fee** is kept: 10% of the amount, at least $10 and at most $200.
+- If you used part of a first top-up bonus, that part is taken off the refund, and the bonus is removed.
+- **While the request is reviewed, your whole balance is frozen.** Review usually takes 10–15 working days; the money then reaches your card within about 30 working days.
 
-**To ask for a refund**, email **billing@wayjet.ai** with your account email, the date and amount of the top-up, and the reason. The billing team handles every refund and will reply by email.""",
-        "zh": """充值原则上 **不予退款**，但退款政策涵盖以下情况：
-- 重复扣款
-- 付款后未到账
-- 未经你授权的扣款
-- 计费错误
+**Refunded in full, with no fee:** duplicate charges, a top-up that never reached your balance, a charge you didn't authorise, and our own billing errors. Email **billing@wayjet.ai** for these, and for crypto top-ups or anything the page can't refund.
 
-另外：
-- **欧盟和英国用户** 可在充值后 **14 天内** 撤回。
-- **注销账户？** 未使用的余额可以退还。
-- 余额 **永不过期**，也可以留着以后再用。
+**Not refundable:** bonus credit, and card top-ups older than 180 days.
 
-**申请退款** 请发邮件到 **billing@wayjet.ai**，写明账户邮箱、充值日期和金额，以及退款原因。所有退款都由账单团队处理，会通过邮件回复你。""",
+**Closing your account?** Closing doesn't refund your balance. Request any refund **before** you delete the account: balance left when it's closed is forfeited.
+
+The full rules are in the **Refund Policy**.""",
+        "zh": """**最近 180 天内的银行卡充值**，未用完的付费额度可以申请退款。
+
+**申请方式：** 进入 **账单 → 申请退款**，输入金额。页面会显示最多可申请的金额、手续费以及实际退回银行卡的金额。
+- 申请金额必须 **超过 $10**。
+- 会收取 **服务费**：金额的 10%，最低 $10，最高 $200。
+- 如果用过首充赠送额度的一部分，这部分会从退款中扣除，赠送额度也会被移除。
+- **审核期间你的全部余额会被冻结。** 审核通常需要 10–15 个工作日，之后款项约在 30 个工作日内退回银行卡。
+
+**全额退款、不收手续费：** 重复扣款、充值未到账、未经你授权的扣款，以及我们的计费错误。这些情况，以及加密货币充值或页面无法处理的退款，请发邮件到 **billing@wayjet.ai**。
+
+**不可退款：** 赠送额度，以及超过 180 天的银行卡充值。
+
+**要注销账户？** 注销不会退还余额。请在删除账户 **之前** 申请退款，账户关闭时剩余的余额将作废。
+
+完整规则见 **退款政策**。""",
     },
+
     "models_pricing": {
         "en": """Every model and its price is on the **Models** page. You can filter by capability, context, price or provider, and sort the list.
 
@@ -493,14 +500,18 @@ Also check **Settings → Sessions**: it lists every device signed in to your ac
 
 **Signed-in devices:** **Settings → Sessions** lists them all. **Revoke** one, or click **Log out other devices**.
 
-**Delete your account:** **Settings → Danger zone → Delete account**. This permanently deletes the account and all its data, and **can't be undone**. Unused balance can be refunded when you close your account, so email **billing@wayjet.ai** before you delete it.""",
+**Delete your account:** **Settings → Danger zone → Delete account**. The account closes at once: you're signed out on every device, your API keys stop working, and your files are removed after 30 days. Your email address, account ID and billing records are kept, as the **Privacy Policy** explains. You **can't undo** this yourself.
+
+**Closing doesn't refund your balance.** To get unused paid credit back, request a refund first: **Billing → Request refund** (under the Refund Policy). Any balance left when the account is closed is forfeited. Billing questions: **billing@wayjet.ai**.""",
         "zh": """**忘记密码？** 在登录页面点击 **忘记密码?**。
 
 **修改密码：** **设置 → 安全 → 修改密码**。修改后所有设备都会退出登录。
 
 **已登录的设备：** **设置 → 会话** 会列出所有设备。可以 **撤销** 某个设备，或点击 **退出其他设备**。
 
-**删除账户：** **设置 → 危险操作 → 删除账户**。这会永久删除账户及所有数据，**无法恢复**。注销账户时未使用的余额可以退还，请在删除前发邮件到 **billing@wayjet.ai**。""",
+**删除账户：** **设置 → 危险操作 → 删除账户**。账户会立即关闭：所有设备都会退出登录，API 密钥立即失效，文件会在 30 天后删除。邮箱地址、账户 ID 和账单记录会按 **隐私政策** 的说明保留。删除后你 **无法自行恢复**。
+
+**注销账户不会退还余额。** 如需退回未使用的付费额度，请先申请退款：**账单 → 申请退款**（按退款政策处理）。账户关闭时剩余的余额将作废。账单问题请联系 **billing@wayjet.ai**。""",
     },
     "talk_to_human": {
         "en": """I can't connect you to a person from this chat yet, but here's how to reach the team:

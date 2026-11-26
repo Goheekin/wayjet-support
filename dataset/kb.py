@@ -191,12 +191,17 @@ KB = [
     {
         "id": "refund-policy",
         "title": "Refund policy",
-        "content": "Top-ups are generally final and non-refundable. Exceptions that are always refunded: "
-                   "duplicate charges, payments that were never credited, unauthorised charges, and billing "
-                   "errors. EU/UK consumers may withdraw within 14 days of a top-up. Unused balance can be "
-                   "refunded when an account is closed. Balances do not expire. Refunds are handled by the "
-                   "billing team (billing@wayjet.ai). Support cannot issue them directly.",
-        "source": "wayjet-client src/app/(legal)/legal-content.tsx Refund Policy",
+        "content": "Unspent paid credit from card top-ups made in the last 180 days can be refunded to the "
+                   "card that paid. Request it on Billing → Request refund: more than $10, a service fee of 10% "
+                   "(at least $10, at most $200) is kept, a used first top-up bonus is taken off the refund and "
+                   "the bonus is removed, and the whole balance is frozen while the request is reviewed "
+                   "(usually 10–15 working days; money reaches the card within about 30 working days). Refunded "
+                   "in full with no fee: duplicate charges, top-ups never credited, unauthorised charges and "
+                   "billing errors (email billing@wayjet.ai). Not refundable: bonus credit and card top-ups "
+                   "older than 180 days; crypto top-ups go through billing@wayjet.ai. Closing an account does "
+                   "not refund the balance: request any refund before deleting the account, because balance "
+                   "left when it is closed is forfeited.",
+        "source": "wayjet.ai/en/refund (Refund Policy v3, 26 Nov 2026)",
     },
     {
         "id": "byok",
@@ -250,8 +255,12 @@ KB = [
         "title": "Password, sessions and deleting an account",
         "content": "Settings → Security → Change password. Changing it signs you out of every device. Settings → "
                    "Sessions lists every signed-in device and browser: Revoke one, or Log out other devices. "
-                   "Settings → Danger zone → Delete account permanently deletes the account and all its data and "
-                   "cannot be undone. Ask about refunding unused balance before deleting (see Refund policy).",
+                   "Settings → Danger zone → Delete account closes the account at once: the user is signed out on "
+                   "every device, API keys stop working, and files are removed after 30 days. The email address, "
+                   "account ID and billing records are kept, as the Privacy Policy explains. The user cannot undo "
+                   "it. Closing the account does not refund the balance: to get unused paid credit back, request a "
+                   "refund first on Billing → Request refund (see Refund policy). Any balance left when the "
+                   "account is closed is forfeited. Billing questions: billing@wayjet.ai.",
         "source": "staging /settings Security, Sessions, Danger zone",
     },
 ]
