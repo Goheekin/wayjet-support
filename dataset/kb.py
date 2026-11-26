@@ -193,8 +193,9 @@ KB = [
         "title": "Refund policy",
         "content": "Top-ups are generally final and non-refundable. Exceptions that are always refunded: "
                    "duplicate charges, payments that were never credited, unauthorised charges, and billing "
-                   "errors. EU/UK consumers may withdraw within 14 days of a top-up. Unused balance can be "
-                   "refunded when an account is closed. Balances do not expire. Refunds are handled by the "
+                   "errors. EU/UK consumers may withdraw within 14 days of a top-up. Closing an account does not "
+                   "refund the balance: request any refund before deleting the account, because balance left "
+                   "when it is closed is forfeited. Balances do not expire. Refunds are handled by the "
                    "billing team (billing@wayjet.ai). Support cannot issue them directly.",
         "source": "wayjet-client src/app/(legal)/legal-content.tsx Refund Policy",
     },
@@ -250,8 +251,12 @@ KB = [
         "title": "Password, sessions and deleting an account",
         "content": "Settings → Security → Change password. Changing it signs you out of every device. Settings → "
                    "Sessions lists every signed-in device and browser: Revoke one, or Log out other devices. "
-                   "Settings → Danger zone → Delete account permanently deletes the account and all its data and "
-                   "cannot be undone. Ask about refunding unused balance before deleting (see Refund policy).",
+                   "Settings → Danger zone → Delete account closes the account at once: the user is signed out on "
+                   "every device, API keys stop working, and files are removed after 30 days. The email address, "
+                   "account ID and billing records are kept, as the Privacy Policy explains. The user cannot undo "
+                   "it. Closing the account does not refund the balance: to get unused paid credit back, request a "
+                   "refund first on Billing → Request refund (see Refund policy). Any balance left when the "
+                   "account is closed is forfeited. Billing questions: billing@wayjet.ai.",
         "source": "staging /settings Security, Sessions, Danger zone",
     },
 ]

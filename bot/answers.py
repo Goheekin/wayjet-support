@@ -293,7 +293,7 @@ Think a charge is wrong? Choose **Request a refund**.""",
 
 Also:
 - **EU and UK customers** can withdraw within **14 days** of a top-up.
-- **Closing your account?** Unused balance can be refunded.
+- **Closing your account?** Closing doesn't refund your balance. Request any refund **before** you delete the account: balance left when it's closed is forfeited.
 - Your balance **never expires**, so you can also keep it for later.
 
 **To ask for a refund**, email **billing@wayjet.ai** with your account email, the date and amount of the top-up, and the reason. The billing team handles every refund and will reply by email.""",
@@ -305,7 +305,7 @@ Also:
 
 另外：
 - **欧盟和英国用户** 可在充值后 **14 天内** 撤回。
-- **注销账户？** 未使用的余额可以退还。
+- **要注销账户？** 注销不会退还余额。请在删除账户 **之前** 申请退款，账户关闭时剩余的余额将作废。
 - 余额 **永不过期**，也可以留着以后再用。
 
 **申请退款** 请发邮件到 **billing@wayjet.ai**，写明账户邮箱、充值日期和金额，以及退款原因。所有退款都由账单团队处理，会通过邮件回复你。""",
@@ -493,14 +493,18 @@ Also check **Settings → Sessions**: it lists every device signed in to your ac
 
 **Signed-in devices:** **Settings → Sessions** lists them all. **Revoke** one, or click **Log out other devices**.
 
-**Delete your account:** **Settings → Danger zone → Delete account**. This permanently deletes the account and all its data, and **can't be undone**. Unused balance can be refunded when you close your account, so email **billing@wayjet.ai** before you delete it.""",
+**Delete your account:** **Settings → Danger zone → Delete account**. The account closes at once: you're signed out on every device, your API keys stop working, and your files are removed after 30 days. Your email address, account ID and billing records are kept, as the **Privacy Policy** explains. You **can't undo** this yourself.
+
+**Closing doesn't refund your balance.** To get unused paid credit back, request a refund first: **Billing → Request refund** (under the Refund Policy). Any balance left when the account is closed is forfeited. Billing questions: **billing@wayjet.ai**.""",
         "zh": """**忘记密码？** 在登录页面点击 **忘记密码?**。
 
 **修改密码：** **设置 → 安全 → 修改密码**。修改后所有设备都会退出登录。
 
 **已登录的设备：** **设置 → 会话** 会列出所有设备。可以 **撤销** 某个设备，或点击 **退出其他设备**。
 
-**删除账户：** **设置 → 危险操作 → 删除账户**。这会永久删除账户及所有数据，**无法恢复**。注销账户时未使用的余额可以退还，请在删除前发邮件到 **billing@wayjet.ai**。""",
+**删除账户：** **设置 → 危险操作 → 删除账户**。账户会立即关闭：所有设备都会退出登录，API 密钥立即失效，文件会在 30 天后删除。邮箱地址、账户 ID 和账单记录会按 **隐私政策** 的说明保留。删除后你 **无法自行恢复**。
+
+**注销账户不会退还余额。** 如需退回未使用的付费额度，请先申请退款：**账单 → 申请退款**（按退款政策处理）。账户关闭时剩余的余额将作废。账单问题请联系 **billing@wayjet.ai**。""",
     },
     "talk_to_human": {
         "en": """I can't connect you to a person from this chat yet, but here's how to reach the team:
